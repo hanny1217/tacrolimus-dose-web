@@ -25,6 +25,53 @@ export default function Page() {
     roundingStep: 0.5,
   });
 
+  const [copyMsg, setCopyMsg] = useState<string>("");
+
+  function buildCopyText() {
+    if (!result) return "";
+
+    const doseEach = formatDose(result.doseEach_mg, inputs.roundingStep);
+    const daily = formatDose(result.dailyDose_mg, inputs.roundingStep);
+
+    const target = inputs.targetTrough_ng_mL === "" ? "" : String(inputs.targetTrough_ng_mL);
+    const hct = inputs.hematocrit === "" ? "" : String(inputs.hematocrit);
+    const tbil = inputs.tbil === "" ? "" : String(inputs.tbil);
+
+    const flu = inputs.fluconazole === 1 ? "사용" : "미사용";
+    const rLabel = inputs.r_cyp3a5 === 1 ? "1 (*1 allele, expressor)" : "0 (*3/*3, non-expressor)";
+    const dLabel = inputs.d_cyp3a5 === 1 ? "1 (*1 allele, expressor)" : "0 (*3/*3, non-expressor)";
+
+    return [
+      "간이식 환자의 Tacrolimus 맞춤 용량 계산",
+      `버전: ${result.calcVersion}`,
+      "",
+      `목표 Ctrough: ${target} ng/mL`,
+      `Hematocrit: ${hct} %`,
+      `Total bilirubin: ${tbil} mg/dL`,
+      `Fluconazole 병용: ${flu}`,
+      `수혜자 CYP3A5: ${rLabel}`,
+      `기증자 CYP3A5: ${dLabel}`,
+      `라운딩 단위: ${inputs.roundingStep} mg`,
+      "",
+      `12시간 간격 투여 시 1회 용량: ${doseEach} mg`,
+      `1일 총 용량: ${daily} mg/day`,
+    ].join("\n");
+  }
+
+  async function handleCopy() {
+    const text = buildCopyText();
+    if (!text) return;
+
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyMsg("복사했습니다.");
+    } catch {
+      window.prompt("아래 내용을 복사하세요 (Ctrl+C)", text);
+    } finally {
+      window.setTimeout(() => setCopyMsg(""), 1500);
+    }
+  }
+
   const result = useMemo(() => {
     if (inputs.hematocrit === "" || inputs.tbil === "" || inputs.targetTrough_ng_mL === "") return null;
 
@@ -40,12 +87,12 @@ export default function Page() {
   }, [inputs]);
 
   return (
-    <main style={{ maxWidth: 980, margin: "0 auto", padding: 20, fontFamily: "system-ui, Arial" }}>
+    <main className="container">
       <h1 className="pageTitle">간이식 환자의 Tacrolimus 맞춤 용량 계산</h1>
       <p className="subtitle">입력값 변경 시 자동 계산됩니다. (단위: ng/mL)</p>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 14 }}>
-        <section style={{ border: "1px solid #ddd", borderRadius: 10, padding: 14 }}>
+      <div className="grid">
+        <section className="card">
           <h2 style={{ marginTop: 0 }}>입력</h2>
 
           <Field
@@ -123,31 +170,42 @@ export default function Page() {
             </select>
           </Field>
 
-          <Field label="라운딩 단위">
+          <Field label="약물 선택">
             <select
               value={inputs.roundingStep}
               onChange={(e) => setInputs((p) => ({ ...p, roundingStep: Number(e.target.value) as 0.5 | 0.25 }))}
               style={inputStyle}
             >
-              <option value={0.5}>0.5 mg (표시 1자리)</option>
-              <option value={0.25}>0.25 mg (표시 2자리)</option>
+              <option value={0.5}>0.5 mg 및 1 mg 캡슐</option>
+              <option value={0.25}>0.25 mg, 0.5 mg 및 1 mg 캡슐</option>
             </select>
           </Field>
         </section>
 
-        <section style={{ border: "1px solid #ddd", borderRadius: 10, padding: 14 }}>
+        <section className="card">
           <h2 style={{ marginTop: 0 }}>결과</h2>
+
+          <div className="buttonRow noPrint">
+            <button className="btn" onClick={handleCopy} disabled={!result}>
+              결과 복사
+            </button>
+            <button className="btn" onClick={() => window.print()} disabled={!result}>
+              인쇄
+            </button>
+            {copyMsg && <span className="copyMsg">{copyMsg}</span>}
+          </div>          
 
           {!result ? (
             <p style={{ color: "#777" }}>필수 입력을 채우면 자동으로 계산됩니다.</p>
           ) : (
             <>
               <ResultRow
-                label="12시간 간격 투여 시 1회 용량"
-                value={`${formatDose(result.doseEach_mg, inputs.roundingStep)} mg`}
+                label="계산된 1회 용량"
+                value={`${result.doseEach_raw_mg.toFixed(2)} mg`}
               />
+
               <ResultRow
-                label="1일 총 용량"
+                label="1일 총 용량 (경구제)"
                 value={`${formatDose(result.dailyDose_mg, inputs.roundingStep)} mg/day`}
               />
 

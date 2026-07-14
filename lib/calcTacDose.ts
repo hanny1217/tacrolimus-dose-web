@@ -59,10 +59,15 @@ export function calcTacDoseBID(inputs: Inputs): Output {
   if (Math.abs(Ka - K) < 1e-6) warnings.push("Ka와 K가 매우 가까워 수치적으로 불안정할 수 있습니다.");
   if (!(bracket > 0)) warnings.push("계산 항(bracket)이 0 이하입니다. 입력값/식 확인 필요");
 
-  const doseEach_raw_mg = Ctarget_mg_L * V_over_F * ((Ka - K) / Ka) / bracket;
+const doseEach_raw_mg =
+  Ctarget_mg_L * V_over_F * ((Ka - K) / Ka) / bracket;
 
-  const doseEach_mg = Math.max(0, roundToStep(doseEach_raw_mg, inputs.roundingStep));
-  const dailyDose_mg = 2 * doseEach_mg;
+// ✅ 1일 총용량만 라운딩
+const dailyDoseRaw_mg = 2 * doseEach_raw_mg;
+const dailyDose_mg = Math.max(0, roundToStep(dailyDoseRaw_mg, inputs.roundingStep));
+
+// ✅ 권장 1회 용량은 (라운딩된 1일 총용량)/2
+const doseEach_mg = dailyDose_mg / 2;
 
   return {
     calcVersion,
