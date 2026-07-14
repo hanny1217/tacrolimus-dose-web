@@ -1,0 +1,87 @@
+:root {
+  --bg: #0b1220;
+  --card: #111a2e;
+  --text: #e6e9f2;
+  --muted: #a9b1c6;
+  --accent: #7aa2ff;
+  --warn: #ffcf5a;
+  --border: rgba(255,255,255,0.10);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Pretendard", system-ui, -apple-system, Segoe UI, "Noto Sans KR", Roboto, Arial, sans-serif;
+}
+.pageTitle {
+  margin: 0 0 10px;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+.subtitle {
+  margin: 0 0 16px;
+  color: #555;
+}
+
+.container { max-width: 1040px; margin: 0 auto; padding: 28px 18px 60px; }
+.title { font-size: 22px; margin: 0 0 6px; }
+.subtitle { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+
+.grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 920px) { .grid { grid-template-columns: 1fr 1fr; } }
+
+.card {
+  background: rgba(17,26,46,0.75);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  backdrop-filter: blur(6px);
+}
+
+h2 { font-size: 16px; margin: 0 0 12px; color: #dfe6ff; }
+
+.field { display: grid; gap: 6px; margin-bottom: 12px; }
+label { font-size: 13px; color: var(--muted); }
+input, select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(0,0,0,0.25);
+  color: var(--text);
+  outline: none;
+}
+input::placeholder { color: rgba(169,177,198,0.6); }
+
+.resultRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 10px;
+  background: rgba(0,0,0,0.18);
+}
+.resultLabel { color: var(--muted); font-size: 13px; }
+.resultValue { font-size: 20px; font-weight: 700; color: #ffffff; }
+
+.muted { color: var(--muted); }
+
+.details { margin-top: 10px; }
+.details summary { cursor: pointer; color: var(--accent); }
+.kv { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; font-size: 13px; }
+.kv > div:nth-child(odd) { color: var(--muted); }
+
+.warnBox {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,207,90,0.35);
+  background: rgba(255,207,90,0.10);
+}
+.warnTitle { font-weight: 700; color: var(--warn); margin-bottom: 6px; }
+.warnBox ul { margin: 0; padding-left: 18px; color: #ffe6a8; }
+
+.footnote { margin-top: 12px; color: var(--muted); font-size: 12px; }
